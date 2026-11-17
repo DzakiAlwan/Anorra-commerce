@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { OrderStatus } from "@/generated/prisma/enums";
 import { checkoutInputSchema } from "@/lib/validation";
 import { createOrder, settleMockPayment } from "@/server/services/orders";
 import { requireAdmin } from "@/lib/session";
@@ -66,7 +67,7 @@ export type PaymentActionState = {
   message: string;
 };
 
-export async function updateOrderStatusAction(orderId: string, status: string) {
+export async function updateOrderStatusAction(orderId: string, status: OrderStatus) {
   await requireAdmin();
   const db = getDb();
   

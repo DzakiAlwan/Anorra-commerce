@@ -13,7 +13,7 @@ export async function loginAction(prevState: { error?: string } | null, formData
   const result = loginSchema.safeParse(Object.fromEntries(formData));
 
   if (!result.success) {
-    return { error: result.error.errors[0].message };
+    return { error: result.error.issues[0].message };
   }
 
   const db = getDb();

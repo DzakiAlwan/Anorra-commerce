@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { createSlug } from "@/lib/slug";
+import { slugify } from "@/lib/slug";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -25,11 +25,11 @@ export async function upsertProductAction(productId: string | null, formData: Fo
   });
 
   if (!result.success) {
-    return { error: result.error.errors[0].message };
+    return { error: result.error.issues[0].message };
   }
 
   const db = getDb();
-  const slug = createSlug(result.data.name);
+  const slug = slugify(result.data.name);
 
   if (productId) {
     await db.product.update({

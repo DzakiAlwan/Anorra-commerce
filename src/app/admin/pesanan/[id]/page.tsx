@@ -1,8 +1,11 @@
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
+import { OrderStatus } from "@/generated/prisma/enums";
 import { notFound } from "next/navigation";
-import { formatMoney } from "@/lib/money";
+import { formatRupiah } from "@/lib/money";
 import { updateOrderStatusAction } from "@/server/actions/orders";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminOrderDetailPage({ params }: { params: { id: string } }) {
   await requireAdmin();
@@ -45,22 +48,22 @@ export default async function AdminOrderDetailPage({ params }: { params: { id: s
                       <div className="text-zinc-500 text-xs">{item.variantSnapshot}</div>
                     </td>
                     <td className="px-6 py-4 text-center">{item.quantity}x</td>
-                    <td className="px-6 py-4 text-right">{formatMoney(item.unitPrice * item.quantity)}</td>
+                    <td className="px-6 py-4 text-right">{formatRupiah(item.unitPrice * item.quantity)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot className="bg-zinc-50 border-t border-zinc-200">
                 <tr>
                   <td colSpan={2} className="px-6 py-2 text-right text-zinc-500">Subtotal</td>
-                  <td className="px-6 py-2 text-right">{formatMoney(order.subtotal)}</td>
+                  <td className="px-6 py-2 text-right">{formatRupiah(order.subtotal)}</td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="px-6 py-2 text-right text-zinc-500">Ongkir</td>
-                  <td className="px-6 py-2 text-right">{formatMoney(order.shippingCost)}</td>
+                  <td className="px-6 py-2 text-right">{formatRupiah(order.shippingCost)}</td>
                 </tr>
                 <tr className="font-bold text-base">
                   <td colSpan={2} className="px-6 py-4 text-right">Total</td>
-                  <td className="px-6 py-4 text-right">{formatMoney(order.total)}</td>
+                  <td className="px-6 py-4 text-right">{formatRupiah(order.total)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -103,7 +106,7 @@ function StatusUpdater({ orderId, currentStatus }: { orderId: string, currentSta
       <span className="text-sm font-medium text-zinc-500 whitespace-nowrap">Status:</span>
       <form action={async (formData) => {
         "use server";
-        const status = formData.get("status") as string;
+        const status = formData.get("status") as OrderStatus;
         await updateOrderStatusAction(orderId, status);
       }}>
         <select 

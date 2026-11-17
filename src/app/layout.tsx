@@ -16,10 +16,20 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Anorra Commerce",
+    default: "Anorra Commerce | Pakaian Basic Berkualitas",
     template: "%s | Anorra Commerce",
   },
-  description: "Toko baju online dengan katalog, keranjang, dan checkout yang mudah.",
+  description: "Toko baju online Anorra. Pakaian basic berkualitas dengan harga terjangkau. Katalog lengkap, keranjang, dan checkout mudah.",
+  keywords: ["anorra", "kaos basic", "pakaian berkualitas", "toko baju online", "fashion indonesia"],
+  authors: [{ name: "Anorra Team" }],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://anorra.com",
+    title: "Anorra Commerce",
+    description: "Pakaian basic berkualitas dengan harga terjangkau.",
+    siteName: "Anorra Commerce",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

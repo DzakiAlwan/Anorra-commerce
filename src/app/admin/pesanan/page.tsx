@@ -1,8 +1,9 @@
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { formatMoney } from "@/lib/money";
+import { formatRupiah } from "@/lib/money";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
   await requireAdmin();
@@ -47,7 +48,7 @@ export default async function AdminOrdersPage() {
                     {order.status}
                   </span>
                 </td>
-                <td className="px-6 py-4">{formatMoney(order.total)}</td>
+                <td className="px-6 py-4">{formatRupiah(order.total)}</td>
                 <td className="px-6 py-4 text-zinc-500">
                   {new Date(order.createdAt).toLocaleDateString("id-ID")}
                 </td>

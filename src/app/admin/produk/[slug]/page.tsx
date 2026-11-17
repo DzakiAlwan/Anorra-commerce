@@ -4,6 +4,8 @@ import { listCatalogCategories } from "@/server/queries/catalog";
 import { upsertProductAction } from "@/server/actions/products";
 import { notFound } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export default async function EditProductPage({ params }: { params: { slug: string } }) {
   await requireAdmin();
   const db = getDb();
@@ -30,14 +32,16 @@ export default async function EditProductPage({ params }: { params: { slug: stri
 
 function ProductForm({ categories, product }: { categories: { id: string, name: string }[], product?: { id: string, name: string, categoryId: string, price: number, status: string, description: string | null } }) {
   return (
-    <form action={upsertProductAction.bind(null, product?.id ?? null)} className="space-y-4 bg-white p-6 rounded shadow">
+    <form action={async (formData) => {
+      await upsertProductAction(product?.id ?? null, formData);
+    }} className="space-y-4 bg-white p-6 rounded shadow">
       <div>
         <label className="block text-sm font-medium">Nama Produk</label>
-        <input name="name" defaultValue={product?.name} required className="mt-1 block w-full border rounded px-3 py-2" />
+        <input name="name" defaultValue={product?.name ?? ""} required className="mt-1 block w-full border rounded px-3 py-2" />
       </div>
       <div>
         <label className="block text-sm font-medium">Kategori</label>
-        <select name="categoryId" defaultValue={product?.categoryId} required className="mt-1 block w-full border rounded px-3 py-2">
+        <select name="categoryId" defaultValue={product?.categoryId ?? ""} required className="mt-1 block w-full border rounded px-3 py-2">
           {categories.map(c => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
@@ -45,7 +49,7 @@ function ProductForm({ categories, product }: { categories: { id: string, name: 
       </div>
       <div>
         <label className="block text-sm font-medium">Harga</label>
-        <input name="price" type="number" defaultValue={product?.price} required className="mt-1 block w-full border rounded px-3 py-2" />
+        <input name="price" type="number" defaultValue={product?.price ?? 0} required className="mt-1 block w-full border rounded px-3 py-2" />
       </div>
       <div>
         <label className="block text-sm font-medium">Status</label>
@@ -57,7 +61,7 @@ function ProductForm({ categories, product }: { categories: { id: string, name: 
       </div>
       <div>
         <label className="block text-sm font-medium">Deskripsi</label>
-        <textarea name="description" defaultValue={product?.description} className="mt-1 block w-full border rounded px-3 py-2" rows={4} />
+        <textarea name="description" defaultValue={product?.description ?? ""} className="mt-1 block w-full border rounded px-3 py-2" rows={4} />
       </div>
       <button type="submit" className="w-full bg-black text-white py-2 rounded hover:bg-gray-800 transition">
         Simpan Perubahan

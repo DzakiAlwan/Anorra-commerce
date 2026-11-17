@@ -1,6 +1,8 @@
 import { getDb } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
-import { formatMoney } from "@/lib/money";
+import { formatRupiah } from "@/lib/money";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   await requireAdmin();
@@ -17,7 +19,7 @@ export default async function AdminDashboardPage() {
       <h1 className="text-3xl font-semibold">Dashboard</h1>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard title="Total Pesanan" value={totalOrders.toString()} />
-        <StatCard title="Total Pendapatan" value={formatMoney(totalRevenue._sum.total ?? 0)} />
+        <StatCard title="Total Pendapatan" value={formatRupiah(totalRevenue._sum.total ?? 0)} />
         <StatCard title="Pesanan Pending" value={pendingOrders.toString()} />
       </div>
     </div>

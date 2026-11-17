@@ -1,6 +1,8 @@
 import React from 'react';
 import { loginAction } from '@/server/actions/auth';
 
+export const dynamic = "force-dynamic";
+
 export default function AdminLoginPage() {
   const [state, formAction] = React.useActionState(loginAction, null);
 

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getDb } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Admin - Produk",
   robots: { index: false, follow: false },
