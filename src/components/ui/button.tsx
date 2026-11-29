@@ -6,11 +6,11 @@ type ButtonProps = ComponentProps<"button"> & {
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const base =
-    "inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex items-center justify-center rounded-full border px-3 py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors disabled:pointer-events-none disabled:opacity-50";
   const appearance =
     variant === "primary"
-      ? "bg-zinc-900 text-white hover:bg-zinc-700"
-      : "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100";
+      ? "border-primary bg-primary text-white hover:bg-transparent hover:text-primary"
+      : "border-line bg-white text-ink hover:border-primary hover:text-primary";
 
   return <button className={`${base} ${appearance} ${className}`} {...props} />;
 }

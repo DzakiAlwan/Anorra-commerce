@@ -2,12 +2,43 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { getEnv } from "../src/lib/env";
+import { hashPassword } from "../src/lib/password";
 
 const env = getEnv();
 const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 const db = new PrismaClient({ adapter });
 
 async function main() {
+  const adminEmail = (process.env.ADMIN_EMAIL ?? "admin@anorra.local").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD ?? "AnorraAdmin123!";
+  const customerEmail = (process.env.CUSTOMER_EMAIL ?? "customer@anorra.local")
+    .trim()
+    .toLowerCase();
+  const customerPassword = process.env.CUSTOMER_PASSWORD ?? "AnorraCustomer123!";
+
+  await db.user.upsert({
+    where: { email: adminEmail },
+    update: { role: "ADMIN" },
+    create: {
+      email: adminEmail,
+      name: "Admin Anorra",
+      passwordHash: await hashPassword(adminPassword),
+      role: "ADMIN",
+    },
+  });
+
+  await db.user.upsert({
+    where: { email: customerEmail },
+    update: { role: "CUSTOMER" },
+    create: {
+      email: customerEmail,
+      name: "Pelanggan Anorra",
+      phone: "081234567890",
+      passwordHash: await hashPassword(customerPassword),
+      role: "CUSTOMER",
+    },
+  });
+
   const category = await db.category.upsert({
     where: { slug: "kaos" },
     update: { name: "Kaos" },
@@ -44,6 +75,8 @@ async function main() {
   });
 
   console.log(`Seed selesai: ${category.name} / ${product.name}`);
+  console.log(`Admin siap: ${adminEmail}`);
+  console.log(`Customer siap: ${customerEmail}`);
 }
 
 main()

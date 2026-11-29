@@ -9,7 +9,7 @@
 | Database  | PostgreSQL                       | Relasi produk-varian-order jelas    |
 | ORM       | Prisma                           | Migrasi dan typed client            |
 | Auth      | NextAuth atau session cookie     | Sesuaikan ADR jika diubah           |
-| Payment   | Midtrans / Xendit                | Pilih satu saat integrasi           |
+| Payment   | Midtrans Snap                    | Sandbox/produksi via env; webhook signature + cek status server |
 | Ongkir    | RajaOngkir atau penyedia sejenis | Cache hasil ongkir                  |
 | Upload    | Cloudinary / S3-compatible       | Jangan simpan gambar di repo        |
 | Deploy    | Vercel + DB managed              | Environment preview per PR          |

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getCustomerSession } from "@/lib/session";
+import { ProductGallery } from "@/components/product/product-gallery";
 import { VariantPicker } from "@/components/product/variant-picker";
 import { getCatalogProductBySlug } from "@/server/queries/catalog";
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: ProductParams }): P
 
 export default function ProductDetailPage({ params }: { params: ProductParams }) {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-10">
       <Suspense fallback={<ProductDetailSkeleton />}>
         <ProductDetail params={params} />
       </Suspense>
@@ -35,98 +36,73 @@ export default function ProductDetailPage({ params }: { params: ProductParams })
 async function ProductDetail({ params }: { params: ProductParams }) {
   const { slug } = await params;
   const product = await getCatalogProductBySlug(slug);
+  const session = await getCustomerSession().catch(() => null);
 
   if (!product) {
     notFound();
   }
 
-  const [cover, ...gallery] = product.images;
-
   return (
-    <article className="space-y-10">
-      <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li>
-            <Link href="/produk" className="hover:text-zinc-950">
-              Katalog
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link
-              href={`/produk?kategori=${product.category.slug}`}
-              className="hover:text-zinc-950"
-            >
-              {product.category.name}
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li className="text-zinc-900">{product.name}</li>
-        </ol>
+    <article className="space-y-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] text-zinc-500">
+        <Link href="/" className="hover:text-primary">
+          Beranda
+        </Link>
+        <span>/</span>
+        <Link href="/produk" className="hover:text-primary">
+          Katalog
+        </Link>
+        <span>/</span>
+        <Link
+          href={`/produk?kategori=${product.category.slug}`}
+          className="hover:text-primary"
+        >
+          {product.category.name}
+        </Link>
+        <span>/</span>
+        <span className="text-ink">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        <div className="space-y-4">
-          <div className="relative aspect-4/5 overflow-hidden rounded-3xl border border-zinc-200 bg-linear-to-br from-zinc-100 to-zinc-300">
-            {cover ? (
-              <Image
-                src={cover.url}
-                alt={cover.alt ?? product.name}
-                fill
-                unoptimized
-                priority
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover"
-              />
+      <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr]">
+        <ProductGallery images={product.images} productName={product.name} />
+
+        <div className="space-y-7">
+          <div className="space-y-3 border-b border-line pb-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+              {product.category.name}
+            </p>
+            <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              {product.name}
+            </h1>
+            {product.status !== "ACTIVE" ? (
+              <span className="inline-flex rounded-full border border-line bg-zinc-200 px-2.5 py-1 text-[11px] font-medium text-zinc-700">
+                {product.status === "DRAFT" ? "Draft" : "Arsip"}
+              </span>
             ) : null}
           </div>
 
-          {gallery.length > 0 ? (
-            <div className="grid grid-cols-3 gap-3">
-              {gallery.map((image) => (
-                <div
-                  key={image.id}
-                  className="relative aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100"
-                >
-                  <Image
-                    src={image.url}
-                    alt={image.alt ?? product.name}
-                    fill
-                    unoptimized
-                    sizes="(min-width: 768px) 16vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-widest text-zinc-500">
-              {product.category.name}
-            </p>
-            <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
-          </div>
-
-          {product.description ? (
-            <p className="text-zinc-600">{product.description}</p>
-          ) : null}
-
           <VariantPicker
             key={product.id}
-            productId={product.id}
-            productSlug={product.slug}
-            productName={product.name}
             basePrice={product.price}
-            imageUrl={cover?.url ?? null}
             variants={product.variants}
+            isActive={product.status === "ACTIVE"}
+            isLoggedIn={Boolean(session)}
           />
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">
-            Nominal mengikuti harga varian terpilih. Stok dihitung per varian setelah pembayaran
-            terkonfirmasi.
+          {product.description ? (
+            <div className="border-b border-line pb-6">
+              <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-wider text-ink">
+                Deskripsi produk
+              </h2>
+              <p className="text-[13px] leading-relaxed text-zinc-600">{product.description}</p>
+            </div>
+          ) : null}
+
+          <div className="space-y-2 border-b border-line pb-6 text-[13px] text-zinc-600">
+            <p>
+              Stok dihitung per varian setelah pembayaran terkonfirmasi.
+            </p>
+            <p className="text-zinc-400">SKU tersedia pada detail varian yang dipilih.</p>
           </div>
         </div>
       </div>
@@ -136,15 +112,14 @@ async function ProductDetail({ params }: { params: ProductParams }) {
 
 function ProductDetailSkeleton() {
   return (
-    <div className="grid gap-10 md:grid-cols-2">
-      <div className="aspect-4/5 animate-pulse rounded-3xl border border-zinc-200 bg-zinc-100" />
+    <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr]">
+      <div className="aspect-[3/4] animate-pulse rounded-lg bg-zinc-100" />
       <div className="space-y-4">
-        <div className="h-3 w-24 animate-pulse rounded bg-zinc-100" />
-        <div className="h-8 w-3/4 animate-pulse rounded bg-zinc-100" />
-        <div className="h-4 w-full animate-pulse rounded bg-zinc-100" />
-        <div className="h-4 w-5/6 animate-pulse rounded bg-zinc-100" />
-        <div className="h-10 w-40 animate-pulse rounded bg-zinc-100" />
-        <div className="h-10 w-full animate-pulse rounded bg-zinc-100" />
+        <div className="h-3 w-24 animate-pulse rounded-lg bg-zinc-100" />
+        <div className="h-9 w-3/4 animate-pulse bg-zinc-100" />
+        <div className="h-6 w-32 animate-pulse bg-zinc-100" />
+        <div className="h-11 w-full animate-pulse bg-zinc-100" />
+        <div className="h-11 w-full animate-pulse bg-zinc-100" />
       </div>
     </div>
   );

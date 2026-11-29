@@ -19,18 +19,26 @@ function readParam(value: string | string[] | undefined): string {
 
 export default function CatalogPage({ searchParams }: { searchParams: CatalogSearchParams }) {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-      <header className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">Katalog</p>
-        <h1 className="text-3xl font-semibold tracking-tight">Semua produk</h1>
-        <p className="text-zinc-600">Cari dan filter produk sesuai kebutuhan.</p>
+    <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-10">
+      <nav className="mb-8 flex items-center gap-2 text-[12px] text-zinc-500">
+        <Link href="/" className="hover:text-primary">
+          Beranda
+        </Link>
+        <span>/</span>
+        <span className="text-ink">Katalog</span>
+      </nav>
+
+      <header className="mb-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+          Anorra Collection
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Semua produk</h1>
+        <p className="mt-2 text-[13px] text-zinc-600">Cari dan filter produk sesuai kebutuhan.</p>
       </header>
 
-      <div className="mt-8">
-        <Suspense fallback={<CatalogSkeleton />}>
-          <CatalogContent searchParams={searchParams} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<CatalogSkeleton />}>
+        <CatalogContent searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }
@@ -49,21 +57,24 @@ async function CatalogContent({ searchParams }: { searchParams: CatalogSearchPar
     <>
       <ProductFilters categories={categories} query={query} categorySlug={categorySlug} />
 
-      <p className="mt-6 text-sm text-zinc-500">
+      <p className="mt-8 text-[12px] uppercase tracking-wider text-zinc-400">
         {products.length > 0 ? `${products.length} produk ditemukan` : "Belum ada produk yang cocok"}
       </p>
 
       {products.length > 0 ? (
-        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-          <p className="font-medium">Produk tidak ditemukan</p>
-          <p className="mt-1 text-sm text-zinc-600">Coba kata kunci lain atau reset filter.</p>
-          <Link href="/produk" className="mt-4 inline-block text-sm font-medium underline">
+        <div className="mt-6 rounded-lg border border-dashed border-line bg-white px-6 py-14 text-center shadow">
+          <p className="font-display text-2xl font-bold text-ink">Produk tidak ditemukan</p>
+          <p className="mt-2 text-[13px] text-zinc-600">Coba kata kunci lain atau reset filter.</p>
+          <Link
+            href="/produk"
+            className="mt-5 inline-flex items-center justify-center rounded-full border border-primary bg-primary px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-transparent hover:text-primary"
+          >
             Lihat semua produk
           </Link>
         </div>
@@ -74,20 +85,13 @@ async function CatalogContent({ searchParams }: { searchParams: CatalogSearchPar
 
 function CatalogSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="h-[74px] animate-pulse rounded-2xl border border-zinc-200 bg-white" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div
-            key={index}
-            className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm"
-          >
-            <div className="aspect-4/5 animate-pulse bg-zinc-100" />
-            <div className="space-y-3 p-5">
-              <div className="h-3 w-20 animate-pulse rounded bg-zinc-100" />
-              <div className="h-4 w-3/4 animate-pulse rounded bg-zinc-100" />
-              <div className="h-5 w-24 animate-pulse rounded bg-zinc-100" />
-            </div>
+    <div className="space-y-8">
+      <div className="h-[74px] animate-pulse rounded-lg bg-white shadow" />
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div key={index} className="space-y-3">
+            <div className="aspect-[3/4] animate-pulse rounded-lg bg-zinc-100" />
+            <div className="h-3 w-2/3 animate-pulse rounded-lg bg-zinc-100" />
           </div>
         ))}
       </div>

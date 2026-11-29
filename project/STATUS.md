@@ -2,12 +2,12 @@
 
 | Field            | Nilai                                                                   |
 | ---------------- | ----------------------------------------------------------------------- |
-| Fase saat ini    | M3 - Pembayaran & Pesanan                                               |
-| Update terakhir  | ANR-030 s/d ANR-033 selesai (order, pembayaran mock, idempoten, riwayat) |
+| Fase saat ini    | M4 - Panel Admin + Auth Pelanggan                                       |
+| Update terakhir  | Auth pelanggan (register, login, logout, lupa sandi, ubah sandi, profil) selesai sesuai PRD FR-01/FR-02/FR-03 |
 | Branch utama     | `main`                                                                  |
 | Commit           | Belum ada                                                               |
-| Blocker          | Gateway asli (Midtrans/Xendit) butuh API key; auth baru di M4           |
-| Verifikasi lokal | lint, typecheck, build, page utama 200, order + stok + idempotensi lolos |
+| Blocker          | Midtrans butuh Server/Client Key sandbox                                |
+| Verifikasi lokal | lint, typecheck, build lolos                                            |
 
 ## Progres Milestone
 
@@ -26,16 +26,17 @@
 - Halaman awal toko, katalog `/produk` (pencarian + filter kategori), detail `/produk/[slug]` (pilih warna/ukuran, harga & stok per varian), endpoint `GET /api/health`, seed produk contoh.
 - Supabase Storage bucket `product-images` (publik, maks 5 MB) + halaman admin `/admin/produk` untuk unggah gambar (khusus development); upload + tampil terverifikasi.
 - Keranjang client-side `/keranjang` (localStorage, badge jumlah di header) dan checkout `/checkout` (validasi alamat, ongkir mock, ringkasan total).
-- Checkout tamu membuat order nyata di DB (status PENDING, harga & stok dicek server), pembayaran mock dengan instruksi VA + tombol simulasi; settlement idempoten mengurangi stok sekali.
+- Checkout tamu membuat order nyata di DB (status PENDING, harga & stok dicek server), pembayaran memakai Midtrans Snap (sandbox/produksi) dengan webhook tervalidasi signature; tombol simulasi tetap tersedia di development saat key belum diisi. Settlement idempoten mengurangi stok sekali.
+- Konfirmasi pembayaran dari browser diverifikasi ulang ke Core API Midtrans (status transaksi + nominal) sebelum order ditandai lunas.
 - Riwayat `/pesanan` (tersimpan di browser) dan detail `/pesanan/[orderNumber]?token=...` dengan status, item, alamat, pengiriman, dan total.
 - Migrasi `20261117120000_add_order_access_token` (token akses pesanan tamu).
 - CI workflow, template issue/PR, dan board manajemen.
 
 ## 3 Aksi Berikutnya
 
-1. Coba alur: tambah ke keranjang -> checkout -> buat pesanan -> simulasi bayar -> cek stok di `/produk`.
-2. Commit per task lalu push untuk cek CI.
-3. Lanjut M4 auth + panel admin (ANR-040), lalu ganti pembayaran mock dengan gateway asli.
+1. Isi `MIDTRANS_SERVER_KEY` & `MIDTRANS_CLIENT_KEY` sandbox di `.env`, lalu uji alur: tambah ke keranjang -> checkout -> buat pesanan -> bayar via Snap -> cek stok di `/produk`.
+2. Atur Notification URL Midtrans ke `https://<domain>/api/payments/midtrans/notification` (pakai tunnel saat lokal).
+3. Commit per task lalu push untuk cek CI; lanjut M4 auth + panel admin (ANR-040).
 
 ## Cara Update
 

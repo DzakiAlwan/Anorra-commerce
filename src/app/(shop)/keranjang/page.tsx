@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CartView } from "@/components/cart/cart-view";
 
 export const metadata: Metadata = {
@@ -8,16 +9,26 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-      <header className="space-y-2">
-        <p className="text-sm font-medium uppercase tracking-widest text-zinc-500">Keranjang</p>
-        <h1 className="text-3xl font-semibold tracking-tight">Keranjang belanja</h1>
-        <p className="text-zinc-600">Periksa item dan jumlah sebelum checkout.</p>
+    <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-10">
+      <nav className="mb-8 flex items-center gap-2 text-[12px] text-zinc-500">
+        <Link href="/" className="hover:text-primary">
+          Beranda
+        </Link>
+        <span>/</span>
+        <span className="text-ink">Keranjang</span>
+      </nav>
+
+      <header className="mb-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+          Keranjang belanja
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-bold text-ink">Keranjang belanja</h1>
+        <p className="mt-2 text-[13px] text-zinc-600">
+          Periksa item dan jumlah sebelum checkout.
+        </p>
       </header>
 
-      <div className="mt-8">
-        <CartView />
-      </div>
+      <CartView />
     </div>
   );
 }

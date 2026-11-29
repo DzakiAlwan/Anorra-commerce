@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MidtransPaymentButton } from "@/components/orders/midtrans-payment-button";
 import { MockPaymentButton } from "@/components/orders/mock-payment-button";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { formatRupiah } from "@/lib/money";
+import { getMidtransConfig } from "@/lib/midtrans";
 import { getOrderForCustomer } from "@/server/services/orders";
 
 export const metadata: Metadata = {
@@ -36,15 +38,15 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
 
   if (!order) {
     return (
-      <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-        <p className="text-lg font-medium">Pesanan tidak ditemukan</p>
+      <div className="rounded-lg border border-dashed border-line bg-white p-10 text-center shadow">
+        <p className="text-2xl font-bold text-ink">Pesanan tidak ditemukan</p>
         <p className="mt-1 text-sm text-zinc-600">
           Periksa kembali nomor pesanan dan tautan yang kamu simpan. Tautan tanpa token akses tidak
           bisa membuka pesanan.
         </p>
         <Link
           href="/pesanan"
-          className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-700"
+          className="mt-4 inline-flex items-center justify-center rounded-full border border-primary bg-primary px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-transparent hover:text-primary"
         >
           Lihat riwayat pesanan
         </Link>
@@ -53,24 +55,24 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
   }
 
   const paymentPending = order.payment?.status === "PENDING" && order.status === "PENDING";
-  const virtualAccount = `8808 ${orderNumber.replaceAll("-", "").slice(-8)}`;
+  const midtransConfig = getMidtransConfig();
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <article className="space-y-8">
       <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
-        <Link href="/pesanan" className="hover:text-zinc-950">
+        <Link href="/pesanan" className="hover:text-primary">
           Pesanan saya
         </Link>
         <span aria-hidden="true" className="px-2">
           /
         </span>
-        <span className="text-zinc-900">{order.orderNumber}</span>
+        <span className="text-ink">{order.orderNumber}</span>
       </nav>
 
-      <header className="space-y-3">
+      <header className="space-y-3 border-b border-line pb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{order.orderNumber}</h1>
+          <h1 className="text-2xl font-bold text-ink">{order.orderNumber}</h1>
           <OrderStatusBadge status={order.status} />
         </div>
         <p className="text-sm text-zinc-500">
@@ -83,34 +85,52 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
       </header>
 
       {paymentPending && order.payment ? (
-        <section className="space-y-4 rounded-2xl border border-amber-300 bg-amber-50 p-5">
+        <section className="space-y-4 rounded-lg border border-amber-200 bg-amber-50 p-5">
           <div className="space-y-1">
-            <h2 className="font-medium text-amber-900">Menunggu pembayaran</h2>
+            <h2 className="text-2xl font-bold text-amber-900">Menunggu pembayaran</h2>
             <p className="text-sm text-amber-800">
-              Gateway pembayaran masih mock. Transfer ke virtual account di bawah, lalu tekan tombol
-              simulasi untuk menandai lunas.
+              Selesaikan pembayaran melalui Midtrans. Setelah pembayaran berhasil, status pesanan
+              akan diperbarui otomatis.
             </p>
           </div>
 
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-amber-700">Virtual account (mock)</dt>
-              <dd className="font-mono text-base font-semibold text-amber-950">{virtualAccount}</dd>
+              <dt className="text-amber-700">Nomor pesanan</dt>
+              <dd className="font-mono text-base font-semibold text-amber-900">
+                {order.orderNumber}
+              </dd>
             </div>
             <div>
               <dt className="text-amber-700">Jumlah tagihan</dt>
-              <dd className="text-base font-semibold text-amber-950">
+              <dd className="text-base font-semibold text-amber-900">
                 {formatRupiah(order.payment.amount)}
               </dd>
             </div>
           </dl>
 
-          <MockPaymentButton orderNumber={order.orderNumber} accessToken={token} />
+          {midtransConfig.ready ? (
+            <MidtransPaymentButton
+              orderNumber={order.orderNumber}
+              accessToken={token}
+            />
+          ) : process.env.NODE_ENV === "production" ? (
+            <p className="border border-red-200 bg-white px-4 py-3 text-sm text-red-700">
+              {midtransConfig.reason ?? "Midtrans belum dikonfigurasi."}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-xs text-amber-800">
+                Midtrans belum dikonfigurasi. Tombol simulasi berikut hanya untuk development.
+              </p>
+              <MockPaymentButton orderNumber={order.orderNumber} accessToken={token} />
+            </div>
+          )}
         </section>
       ) : null}
 
       {order.status === "PAID" && order.payment?.paidAt ? (
-        <section className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-900">
+        <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-sm font-medium text-emerald-900">
           Pembayaran diterima{" "}
           {order.payment.paidAt.toLocaleString("id-ID", {
             dateStyle: "long",
@@ -120,16 +140,16 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
         </section>
       ) : null}
 
-      <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
-        <h2 className="font-medium">Item pesanan</h2>
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow">
+        <h2 className="text-2xl font-bold text-ink">Item pesanan</h2>
 
-        <ul className="divide-y divide-zinc-200">
+        <ul className="divide-y divide-line">
           {order.items.map((item) => {
             const image = item.product.images[0];
 
             return (
               <li key={item.id} className="flex gap-4 py-3 first:pt-0 last:pb-0">
-                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-zinc-100">
                   {image ? (
                     <Image
                       src={image.url}
@@ -164,8 +184,8 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-5 text-sm">
-          <h2 className="font-medium">Alamat pengiriman</h2>
+        <section className="space-y-2 rounded-lg bg-white p-5 text-sm shadow">
+          <h2 className="text-2xl font-bold text-ink">Alamat pengiriman</h2>
           <p className="font-medium">{order.address.recipient}</p>
           <p className="text-zinc-600">{order.address.phone}</p>
           <p className="text-zinc-600">
@@ -177,8 +197,8 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
           </p>
         </section>
 
-        <section className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-5 text-sm">
-          <h2 className="font-medium">Pengiriman</h2>
+        <section className="space-y-2 rounded-lg bg-white p-5 text-sm shadow">
+          <h2 className="text-2xl font-bold text-ink">Pengiriman</h2>
           <p className="text-zinc-600">
             {order.shipment
               ? `${order.shipment.courier} ${order.shipment.service}`
@@ -192,7 +212,7 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-5">
+      <section className="rounded-lg bg-white p-5 shadow">
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-zinc-500">Jumlah item</dt>
@@ -206,9 +226,9 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
             <dt className="text-zinc-500">Ongkos kirim</dt>
             <dd>{formatRupiah(order.shippingCost)}</dd>
           </div>
-          <div className="flex justify-between border-t border-zinc-200 pt-2 text-base font-semibold">
+          <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
             <dt>Total</dt>
-            <dd>{formatRupiah(order.total)}</dd>
+            <dd className="font-bold text-primary">{formatRupiah(order.total)}</dd>
           </div>
         </dl>
       </section>
@@ -219,10 +239,10 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
 function OrderDetailSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-4 w-40 animate-pulse rounded bg-zinc-100" />
-      <div className="h-8 w-64 animate-pulse rounded bg-zinc-100" />
-      <div className="h-40 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
-      <div className="h-56 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
+      <div className="h-4 w-40 animate-pulse rounded-lg bg-zinc-100" />
+      <div className="h-8 w-64 animate-pulse rounded-lg bg-zinc-100" />
+      <div className="h-40 animate-pulse rounded-lg bg-white shadow" />
+      <div className="h-56 animate-pulse rounded-lg bg-white shadow" />
     </div>
   );
 }

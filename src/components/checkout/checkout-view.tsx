@@ -73,14 +73,14 @@ export function CheckoutView() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
-        <p className="font-medium">Keranjang masih kosong</p>
+      <div className="rounded-lg border border-dashed border-line bg-white p-10 text-center shadow">
+        <p className="text-2xl font-bold text-ink">Keranjang masih kosong</p>
         <p className="mt-1 text-sm text-zinc-600">
           Tambahkan produk dulu sebelum melanjutkan ke checkout.
         </p>
         <Link
           href="/produk"
-          className="mt-4 inline-flex h-10 items-center justify-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white hover:bg-zinc-700"
+          className="mt-6 inline-flex items-center justify-center rounded-full border border-primary bg-primary px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors hover:bg-transparent hover:text-primary"
         >
           Lihat katalog
         </Link>
@@ -177,7 +177,7 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
         accessToken: result.accessToken,
         createdAt: new Date().toISOString(),
       });
-      clearCart();
+      await clearCart();
 
       router.push(`/pesanan/${result.orderNumber}?token=${encodeURIComponent(result.accessToken)}`);
     } catch {
@@ -191,17 +191,17 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
     <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1fr_360px]" noValidate>
       <div className="space-y-6">
         {submitError ? (
-          <div className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
             {submitError}
           </div>
         ) : null}
 
-        <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-lg font-medium">Kontak & alamat pengiriman</h2>
+        <section className="space-y-4 rounded-lg bg-white p-6 shadow-md">
+          <h2 className="text-2xl font-bold text-ink">Kontak & alamat pengiriman</h2>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1 sm:col-span-2">
-              <label htmlFor="email" className="text-sm font-medium">
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <div className="mb-4 sm:col-span-2">
+              <label htmlFor="email" className="mb-1 block text-sm font-medium">
                 Email (untuk pesanan tamu)
               </label>
               <input
@@ -217,13 +217,13 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
                   setEmailError(undefined);
                   setSubmitError(null);
                 }}
-                className={`h-10 w-full rounded-lg border px-3 text-sm outline-none ${
+                className={`w-full rounded-full border bg-white px-3 py-2 text-[13px] focus:ring-2 ${
                   emailError
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-zinc-300 focus:border-zinc-900"
+                    ? "border-red-400 focus:border-red-500 focus:outline-none focus:ring-red-200"
+                    : "border-line focus:outline-none focus:border-primary focus:ring-primary"
                 }`}
               />
-              {emailError ? <p className="text-xs text-red-600">{emailError}</p> : null}
+              {emailError ? <p className="mt-1 text-xs text-red-600">{emailError}</p> : null}
             </div>
 
             <Field
@@ -287,8 +287,8 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
           </div>
         </section>
 
-        <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-lg font-medium">Ongkos kirim</h2>
+        <section className="space-y-3 rounded-lg bg-white p-6 shadow-md">
+          <h2 className="text-2xl font-bold text-ink">Ongkos kirim</h2>
           <p className="text-sm text-zinc-500">Tarif contoh (mock). Integrasi RajaOngkir menyusul.</p>
 
           <div className="space-y-2">
@@ -298,8 +298,8 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
               return (
                 <label
                   key={option.id}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-sm transition-colors ${
-                    active ? "border-zinc-900 bg-zinc-50" : "border-zinc-300 hover:border-zinc-500"
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 text-sm transition-colors ${
+                    active ? "border-primary bg-surface" : "border-line hover:border-primary"
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -312,7 +312,7 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
                         setShippingId(option.id);
                         setSubmitError(null);
                       }}
-                      className="h-4 w-4"
+                      className="h-4 w-4 accent-primary"
                     />
                     <span>
                       <span className="block font-medium">
@@ -329,10 +329,10 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
         </section>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 lg:sticky lg:top-6">
-        <h2 className="font-medium">Ringkasan pesanan</h2>
+      <aside className="h-fit space-y-4 rounded-lg bg-white p-6 shadow-md lg:sticky lg:top-6">
+        <h2 className="text-2xl font-bold text-ink">Ringkasan pesanan</h2>
 
-        <ul className="space-y-3 border-b border-zinc-200 pb-4 text-sm">
+        <ul className="space-y-3 border-b border-line pb-4 text-sm">
           {items.map((item) => (
             <li key={item.variantId} className="flex justify-between gap-3">
               <span>
@@ -361,9 +361,9 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
             </dt>
             <dd>{formatRupiah(selectedShipping.cost)}</dd>
           </div>
-          <div className="flex justify-between border-t border-zinc-200 pt-2 text-base font-semibold">
+          <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
             <dt>Total</dt>
-            <dd>{formatRupiah(total)}</dd>
+            <dd className="font-bold text-primary">{formatRupiah(total)}</dd>
           </div>
         </dl>
 
@@ -376,7 +376,7 @@ function CheckoutForm({ items, itemCount, subtotal }: CheckoutFormProps) {
           dikurangi setelah pembayaran terkonfirmasi.
         </p>
 
-        <Link href="/keranjang" className="block text-center text-sm text-zinc-500 underline">
+        <Link href="/keranjang" className="block text-center text-sm font-semibold text-primary hover:underline">
           Kembali ke keranjang
         </Link>
       </aside>
@@ -396,8 +396,8 @@ type FieldProps = {
 
 function Field({ id, label, value, placeholder, error, className = "", onChange }: FieldProps) {
   return (
-    <div className={`space-y-1 ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className={`mb-4 ${className}`}>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
         {label}
       </label>
       <input
@@ -408,11 +408,13 @@ function Field({ id, label, value, placeholder, error, className = "", onChange 
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         onChange={(event) => onChange(id, event.target.value)}
-        className={`h-10 w-full rounded-lg border px-3 text-sm outline-none ${
-          error ? "border-red-400 focus:border-red-500" : "border-zinc-300 focus:border-zinc-900"
+        className={`w-full rounded-full border bg-white px-3 py-2 text-[13px] focus:ring-2 ${
+          error
+            ? "border-red-400 focus:border-red-500 focus:outline-none focus:ring-red-200"
+            : "border-line focus:outline-none focus:border-primary focus:ring-primary"
         }`}
       />
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );
 }
@@ -421,10 +423,10 @@ function CheckoutSkeleton() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="space-y-6">
-        <div className="h-72 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
-        <div className="h-56 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
+        <div className="h-72 animate-pulse rounded-lg bg-white shadow" />
+        <div className="h-56 animate-pulse rounded-lg bg-white shadow" />
       </div>
-      <div className="h-80 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
+      <div className="h-80 animate-pulse rounded-lg bg-white shadow" />
     </div>
   );
 }

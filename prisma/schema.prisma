@@ -39,10 +39,13 @@ model User {
   id           String    @id @default(uuid())
   email        String    @unique
   name         String?
+  phone        String?
   passwordHash String
   role         Role      @default(CUSTOMER)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  passwordResetToken   String?
+  passwordResetExpires DateTime?
   addresses    Address[]
   orders       Order[]
   carts        Cart[]

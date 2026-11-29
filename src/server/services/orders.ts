@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { findShippingOption } from "@/lib/shipping";
 import type { CheckoutInput } from "@/lib/validation";
@@ -19,7 +20,10 @@ function generateOrderNumber(): string {
   return `ANR-${date}-${suffix}`;
 }
 
-export async function createOrder(input: CheckoutInput): Promise<CreatedOrder> {
+export async function createOrder(
+  input: CheckoutInput,
+  customerId?: string,
+): Promise<CreatedOrder> {
   const shipping = findShippingOption(input.shippingId);
 
   if (!shipping) {
@@ -77,20 +81,25 @@ export async function createOrder(input: CheckoutInput): Promise<CreatedOrder> {
     const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
     const total = subtotal + shipping.cost;
 
-    const user = await tx.user.upsert({
-      where: { email: input.email },
-      update: {},
-      create: {
-        email: input.email,
-        name: input.address.recipient,
-        passwordHash: `guest:${randomUUID()}`,
-      },
-      select: { id: true },
-    });
+    let userId = customerId;
+
+    if (!userId) {
+      const user = await tx.user.upsert({
+        where: { email: input.email },
+        update: {},
+        create: {
+          email: input.email,
+          name: input.address.recipient,
+          passwordHash: `guest:${randomUUID()}`,
+        },
+        select: { id: true },
+      });
+      userId = user.id;
+    }
 
     const address = await tx.address.create({
       data: {
-        userId: user.id,
+        userId,
         label: "Alamat checkout",
         recipient: input.address.recipient,
         phone: input.address.phone,
@@ -103,11 +112,13 @@ export async function createOrder(input: CheckoutInput): Promise<CreatedOrder> {
       select: { id: true },
     });
 
+    const orderNumber = generateOrderNumber();
+
     return tx.order.create({
       data: {
-        orderNumber: generateOrderNumber(),
+        orderNumber,
         accessToken: randomUUID(),
-        userId: user.id,
+        userId,
         addressId: address.id,
         status: "PENDING",
         subtotal,
@@ -123,8 +134,8 @@ export async function createOrder(input: CheckoutInput): Promise<CreatedOrder> {
         },
         payment: {
           create: {
-            provider: "mock",
-            externalId: `MOCK-${randomUUID()}`,
+            provider: "midtrans",
+            externalId: orderNumber,
             amount: total,
             status: "PENDING",
           },
@@ -191,7 +202,75 @@ export async function getOrderForCustomer(orderNumber: string, accessToken: stri
   });
 }
 
-export type CustomerOrder = NonNullable<Awaited<ReturnType<typeof getOrderForCustomer>>>;
+export async function getOrdersForCustomer(userId: string) {
+  const db = getDb();
+
+  return db.order.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      orderNumber: true,
+      accessToken: true,
+      createdAt: true,
+    },
+  });
+}
+
+export type CustomerOrderRef = Awaited<ReturnType<typeof getOrdersForCustomer>>[number];
+
+type PayableOrder = {
+  id: string;
+  status: "PENDING" | "PAID" | "PROCESSING" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+  items: { variantId: string; quantity: number }[];
+  payment: { id: string; status: "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "REFUNDED" } | null;
+};
+
+async function settlePaidOrderInTransaction(
+  tx: Prisma.TransactionClient,
+  order: PayableOrder,
+): Promise<SettlePaymentResult> {
+  if (!order.payment) {
+    throw new Error("Pesanan belum memiliki tagihan.");
+  }
+
+  const claimed = await tx.payment.updateMany({
+    where: { id: order.payment.id, status: "PENDING" },
+    data: { status: "PAID", paidAt: new Date() },
+  });
+
+  if (claimed.count === 0) {
+    if (order.payment.status === "PAID" && order.status === "PAID") {
+      return { status: "already_paid" as const };
+    }
+
+    throw new Error(`Pembayaran tidak bisa diproses (status ${order.payment.status}).`);
+  }
+
+  for (const item of order.items) {
+    const updated = await tx.variant.updateMany({
+      where: { id: item.variantId, stock: { gte: item.quantity } },
+      data: { stock: { decrement: item.quantity } },
+    });
+
+    if (updated.count === 0) {
+      throw new Error("Stok tidak mencukupi untuk menyelesaikan pembayaran.");
+    }
+  }
+
+  await tx.order.update({
+    where: { id: order.id },
+    data: { status: "PAID" },
+  });
+
+  return { status: "paid" as const };
+}
+
+const PAYABLE_ORDER_SELECT = {
+  id: true,
+  status: true,
+  items: { select: { variantId: true, quantity: true } },
+  payment: { select: { id: true, status: true } },
+} as const;
 
 export async function settleMockPayment(
   orderNumber: string,
@@ -202,51 +281,58 @@ export async function settleMockPayment(
   return db.$transaction(async (tx) => {
     const order = await tx.order.findFirst({
       where: { orderNumber, accessToken },
-      select: {
-        id: true,
-        status: true,
-        items: { select: { variantId: true, quantity: true } },
-        payment: { select: { id: true, status: true } },
-      },
+      select: PAYABLE_ORDER_SELECT,
     });
 
     if (!order) {
       throw new Error("Pesanan tidak ditemukan.");
     }
 
-    if (!order.payment) {
-      throw new Error("Pesanan belum memiliki tagihan.");
-    }
+    return settlePaidOrderInTransaction(tx, order as PayableOrder);
+  });
+}
 
-    const claimed = await tx.payment.updateMany({
-      where: { id: order.payment.id, status: "PENDING" },
-      data: { status: "PAID", paidAt: new Date() },
+export async function settleMidtransOrder(orderNumber: string): Promise<SettlePaymentResult> {
+  const db = getDb();
+
+  return db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { orderNumber },
+      select: PAYABLE_ORDER_SELECT,
     });
 
-    if (claimed.count === 0) {
-      if (order.payment.status === "PAID" && order.status === "PAID") {
-        return { status: "already_paid" as const };
-      }
-
-      throw new Error(`Pembayaran tidak bisa diproses (status ${order.payment.status}).`);
+    if (!order) {
+      throw new Error("Pesanan tidak ditemukan.");
     }
 
-    for (const item of order.items) {
-      const updated = await tx.variant.updateMany({
-        where: { id: item.variantId, stock: { gte: item.quantity } },
-        data: { stock: { decrement: item.quantity } },
-      });
+    return settlePaidOrderInTransaction(tx, order as PayableOrder);
+  });
+}
 
-      if (updated.count === 0) {
-        throw new Error("Stok tidak mencukupi untuk menyelesaikan pembayaran.");
-      }
+export async function failMidtransOrder(
+  orderNumber: string,
+  paymentStatus: "EXPIRED" | "FAILED",
+): Promise<void> {
+  const db = getDb();
+
+  await db.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { orderNumber },
+      select: { id: true, status: true },
+    });
+
+    if (!order || order.status !== "PENDING") {
+      return;
     }
 
     await tx.order.update({
       where: { id: order.id },
-      data: { status: "PAID" },
+      data: { status: "CANCELLED" },
     });
 
-    return { status: "paid" as const };
+    await tx.payment.updateMany({
+      where: { orderId: order.id, status: "PENDING" },
+      data: { status: paymentStatus },
+    });
   });
 }

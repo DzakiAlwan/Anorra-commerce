@@ -1,78 +1,122 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
-import { Button } from "@/components/ui/button";
+import { useRef, useState, useTransition, type ChangeEvent } from "react";
 import {
   uploadProductImageAction,
   type UploadImageState,
 } from "@/server/actions/product-images";
 
-const initialState: UploadImageState = { status: "idle", message: "" };
+const LABELS = ["Tampak depan", "Tampak belakang", "Dipakai model", "Closeup", "Detail"];
 
 type ImageUploadFormProps = {
   slug: string;
 };
 
 export function ImageUploadForm({ slug }: ImageUploadFormProps) {
-  const [state, formAction] = useActionState(uploadProductImageAction, initialState);
+  const [state, setState] = useState<UploadImageState>({ status: "idle", message: "" });
+  const [files, setFiles] = useState<File[]>([]);
+  const [alts, setAlts] = useState<string[]>([]);
+  const [pending, startTransition] = useTransition();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+    const next = Array.from(event.target.files ?? []).slice(0, LABELS.length);
+
+    setFiles(next);
+    setAlts(next.map((_, index) => LABELS[index] ?? "Detail"));
+    setState({ status: "idle", message: "" });
+  }
+
+  function handleAlt(index: number, value: string) {
+    setAlts((current) => current.map((alt, position) => (position === index ? value : alt)));
+  }
+
+  function handleUpload() {
+    if (files.length === 0) return;
+
+    const payload = new FormData();
+    payload.set("slug", slug);
+    files.forEach((file) => payload.append("files", file));
+    alts.forEach((alt) => payload.append("alt", alt));
+
+    startTransition(async () => {
+      const result = await uploadProductImageAction(state, payload);
+      setState(result);
+
+      if (result.status === "success") {
+        setFiles([]);
+        setAlts([]);
+        if (inputRef.current) inputRef.current.value = "";
+      }
+    });
+  }
 
   return (
-    <form
-      action={formAction}
-      className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5"
-    >
-      <input type="hidden" name="slug" value={slug} />
-
+    <div className="space-y-4 rounded-lg border border-line bg-surface p-4">
       <div className="space-y-2">
-        <label htmlFor="file" className="text-sm font-medium">
-          Gambar produk
+        <label htmlFor="files" className="text-sm font-semibold">
+          Tambah gambar
         </label>
         <input
-          id="file"
-          name="file"
+          ref={inputRef}
+          id="files"
+          name="files"
           type="file"
-          required
+          multiple
           accept="image/jpeg,image/png,image/webp,image/avif"
-          className="block w-full rounded-lg border border-zinc-300 p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-zinc-900 file:px-3 file:py-1.5 file:text-sm file:text-white"
+          onChange={handleFiles}
+          className="block w-full rounded-full border border-line bg-white p-2 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white"
         />
-        <p className="text-xs text-zinc-500">JPG, PNG, WEBP, atau AVIF. Maksimal 5 MB.</p>
+        <p className="text-xs text-zinc-500">
+          Pilih beberapa gambar sekaligus (maksimal {LABELS.length}). JPG, PNG, WEBP, atau AVIF,
+          maksimal 5 MB per gambar.
+        </p>
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="alt" className="text-sm font-medium">
-          Teks alternatif (opsional)
-        </label>
-        <input
-          id="alt"
-          name="alt"
-          type="text"
-          maxLength={120}
-          placeholder="Deskripsi singkat gambar"
-          className="h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm outline-none focus:border-zinc-900"
-        />
-      </div>
+      {files.length > 0 ? (
+        <ul className="space-y-2">
+          {files.map((file, index) => (
+            <li
+              key={`${file.name}-${index}`}
+              className="flex flex-col gap-2 rounded-lg border border-line bg-white p-3 sm:flex-row sm:items-center"
+            >
+              <span className="min-w-0 flex-1 truncate text-sm text-ink">{file.name}</span>
+              <input
+                name="alt"
+                type="text"
+                maxLength={120}
+                value={alts[index] ?? ""}
+                onChange={(event) => handleAlt(index, event.target.value)}
+                aria-label={`Deskripsi gambar ${file.name}`}
+                placeholder="Contoh: dipakai model depan"
+                className="w-full rounded-full border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary sm:w-56"
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      <SubmitButton />
+      <button
+        type="button"
+        disabled={pending || files.length === 0}
+        onClick={handleUpload}
+        className="inline-flex items-center justify-center rounded-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-transparent hover:text-primary disabled:pointer-events-none disabled:opacity-50"
+      >
+        {pending ? "Mengunggah..." : "Unggah gambar"}
+      </button>
 
       {state.status !== "idle" ? (
         <p
           role="status"
-          className={state.status === "success" ? "text-sm text-emerald-700" : "text-sm text-red-600"}
+          className={
+            state.status === "success"
+              ? "text-sm font-medium text-primary"
+              : "text-sm font-medium text-muted"
+          }
         >
           {state.message}
         </p>
       ) : null}
-    </form>
-  );
-}
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? "Mengunggah..." : "Unggah gambar"}
-    </Button>
+    </div>
   );
 }

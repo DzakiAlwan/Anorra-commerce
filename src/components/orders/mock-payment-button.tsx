@@ -24,7 +24,11 @@ export function MockPaymentButton({ orderNumber, accessToken }: MockPaymentButto
         <p
           role="status"
           className={`text-sm ${
-            state.status === "success" ? "text-emerald-700" : "text-red-600"
+            state.status === "success"
+              ? "text-emerald-700"
+              : state.status === "pending"
+                ? "text-amber-700"
+                : "text-red-600"
           }`}
         >
           {state.message}

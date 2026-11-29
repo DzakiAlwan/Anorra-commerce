@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-export const productInputSchema = z.object({
-  name: z.string().min(3),
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  categoryId: z.string().min(1),
-  description: z.string().optional(),
-  price: z.number().int().positive(),
-});
-
-export type ProductInput = z.infer<typeof productInputSchema>;
-
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
@@ -24,8 +14,6 @@ export const productImageSchema = z.object({
     }),
   alt: z.string().trim().max(120).optional(),
 });
-
-export type ProductImageInput = z.infer<typeof productImageSchema>;
 
 export const addressInputSchema = z.object({
   recipient: z.string().trim().min(3, "Nama penerima minimal 3 karakter."),
@@ -94,10 +82,6 @@ export const variantInputSchema = z.object({
 
 export type VariantInput = z.infer<typeof variantInputSchema>;
 
-export const categoryInputSchema = z.object({
-  name: z.string().trim().min(2, "Nama kategori minimal 2 karakter.").max(60),
-});
-
 export const orderStatusSchema = z.enum([
   "PENDING",
   "PAID",
@@ -106,8 +90,3 @@ export const orderStatusSchema = z.enum([
   "COMPLETED",
   "CANCELLED",
 ]);
-
-export const trackingNumberSchema = z
-  .string()
-  .trim()
-  .max(60, "Nomor resi maksimal 60 karakter.");

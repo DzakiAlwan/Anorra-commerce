@@ -14,6 +14,10 @@ const envSchema = z.object({
   SUPABASE_SECRET_KEY: optionalString,
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("product-images"),
   AUTH_SECRET: optionalString,
+  MIDTRANS_SERVER_KEY: optionalString,
+  MIDTRANS_CLIENT_KEY: optionalString,
+  MIDTRANS_IS_PRODUCTION: z.enum(["true", "false"]).default("false"),
+  APP_URL: optionalUrl,
 });
 
 export type Env = z.infer<typeof envSchema>;
