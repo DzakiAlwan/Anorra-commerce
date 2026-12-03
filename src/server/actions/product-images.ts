@@ -19,10 +19,6 @@ export async function uploadProductImageAction(
 ): Promise<UploadImageState> {
   await requireAdmin();
 
-  if (process.env.NODE_ENV === "production") {
-    return { status: "error", message: "Upload gambar dinonaktifkan di produksi." };
-  }
-
   const slug = formData.get("slug");
   if (typeof slug !== "string" || slug.length === 0) {
     return { status: "error", message: "Produk tidak valid." };
