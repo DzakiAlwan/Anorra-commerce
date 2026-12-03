@@ -24,21 +24,21 @@ const highlights = [
 const CATEGORY_BANNERS = [
   {
     href: "/produk",
-    image: "/images/tailstore/cat-image1.jpg",
+    image: "/images/tailstore/image.png",
     title: "Semua produk",
     subtitle: "Lihat katalog",
     cta: "Belanja",
   },
   {
     href: "/produk?kategori=kaos",
-    image: "/images/tailstore/cat-image4.jpg",
+    image: "/images/tailstore/image3.png",
     title: "Kaos",
     subtitle: "Basic & nyaman",
     cta: "Belanja",
   },
   {
     href: "/pesanan",
-    image: "/images/tailstore/cat-image5.jpg",
+    image: "/images/tailstore/image2.png",
     title: "Pesanan saya",
     subtitle: "Lacak pesanan",
     cta: "Pesanan",
