@@ -48,19 +48,19 @@ const CATEGORY_BANNERS = [
 const POSTS = [
   {
     href: "/produk",
-    image: "/images/tailstore/fashion-trends.jpg",
+    image: "/images/tailstore/image.png",
     category: "Fashion trends",
     title: "Tren fashion terkini untuk keseharian",
   },
   {
     href: "/produk",
-    image: "/images/tailstore/stylisng-tips.jpg",
+    image: "/images/tailstore/image2.png",
     category: "Styling tips",
     title: "Tips styling sederhana dengan satu kaos",
   },
   {
     href: "/pesanan",
-    image: "/images/tailstore/customer-stories.jpg",
+    image: "/images/tailstore/image3.png",
     category: "Customer stories",
     title: "Cerita pelanggan Anorra",
   },
@@ -74,7 +74,7 @@ export default async function Home() {
       <main className="flex-1">
         <HeroCarousel />
 
-        <section className="border-b border-line bg-white">
+        {/* <section className="border-b border-line bg-white">
           <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-7 sm:grid-cols-3 sm:px-6">
             {[
               { title: "Kualitas terjamin", text: "Bahan pilihan dan jahitan rapi." },
@@ -92,7 +92,7 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </section>
+        </section> */}
 
         <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6">
           <div className="mb-10 text-center">
@@ -162,7 +162,7 @@ export default async function Home() {
           )}
         </section>
 
-        <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6">
+        {/* <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6">
           <div className="relative h-72 overflow-hidden rounded-lg shadow-lg md:h-96">
             <Image
               src="/images/tailstore/banner1.jpg"
@@ -188,8 +188,8 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-        </section>
-
+        </section> */}
+{/* 
         <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -231,9 +231,9 @@ export default async function Home() {
               </Link>
             ))}
           </div>
-        </section>
+        </section> */}
 
-        <section id="tentang" className="border-t border-line bg-white">
+        {/* <section id="tentang" className="border-t border-line bg-white">
           <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-16 sm:px-6 md:grid-cols-3">
             {highlights.map((item) => (
               <div key={item.title} className="border-l-2 border-primary pl-5">
@@ -242,7 +242,7 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </section>
+        </section> */}
 
         
       </main>

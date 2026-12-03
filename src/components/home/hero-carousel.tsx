@@ -21,7 +21,7 @@ const SLIDES: Slide[] = [
       "Potongan sederhana, bahan nyaman, dan pilihan ukuran yang lengkap. Temukan favorit baru Anda.",
     cta: "Belanja sekarang",
     href: "/produk",
-    image: "/images/tailstore/main-slider/5.jpg",
+    image: "/images/tailstore/main-slider/4.jpg",
   },
   {
     eyebrow: "Anorra essentials",
@@ -30,7 +30,7 @@ const SLIDES: Slide[] = [
       "Satu kaos, banyak gaya. Kualitas yang konsisten dengan harga yang tetap bersahabat.",
     cta: "Lihat katalog",
     href: "/produk?kategori=kaos",
-    image: "/images/tailstore/main-slider/2.png",
+    image: "/images/tailstore/main-slider/3.png",
   },
   {
     eyebrow: "Belanja tanpa ribet",
