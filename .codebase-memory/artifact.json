@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "e305e8e546c458ba5ab2d57e675b9304d48f8d83",
+    "indexed_at": "2026-12-03T12:41:50Z",
+    "project": "anorra-commerce",
+    "nodes": 970,
+    "edges": 1899,
+    "original_size": 4063232,
+    "compressed_size": 530777,
+    "compression_level": 9
+}

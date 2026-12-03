@@ -200,5 +200,5 @@ export async function upsertProductAction(
   revalidatePath(`/admin/produk/${slug}/gambar`);
   revalidatePath("/produk");
   revalidatePath(`/produk/${slug}`);
-  redirect("/admin/produk");
+  redirect(`/admin/produk/${slug}`);
 }

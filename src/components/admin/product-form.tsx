@@ -65,8 +65,11 @@ export function ProductForm({ categories, product, variants = [], gallery }: Pro
     variants.length > 0 ? variants.map(toVariantRow) : [toVariantRow()],
   );
 
-  const activeRows = rows.filter((row) =>
-    [row.size, row.color, row.sku, row.stock].some((value) => value.trim().length > 0),
+  const activeRows = rows.filter(
+    (row) =>
+      row.size.trim().length > 0 &&
+      row.color.trim().length > 0 &&
+      row.sku.trim().length > 0,
   );
 
   const payload = activeRows.map((row) => ({
