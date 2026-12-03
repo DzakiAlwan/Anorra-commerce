@@ -7,7 +7,7 @@ import { listCatalogCategories, listCatalogProducts } from "@/server/queries/cat
 
 export const metadata: Metadata = {
   title: "Katalog",
-  description: "Jelajahi katalog produk Anorra Commerce dan temukan ukuran yang pas.",
+  description: "Jelajahi katalog produk Anorra.Studio dan temukan ukuran yang pas.",
 };
 
 type CatalogSearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -58,7 +58,9 @@ async function CatalogContent({ searchParams }: { searchParams: CatalogSearchPar
       <ProductFilters categories={categories} query={query} categorySlug={categorySlug} />
 
       <p className="mt-8 text-[12px] uppercase tracking-wider text-zinc-400">
-        {products.length > 0 ? `${products.length} produk ditemukan` : "Belum ada produk yang cocok"}
+        {products.length > 0
+          ? `${products.length} produk ditemukan`
+          : "Belum ada produk yang cocok"}
       </p>
 
       {products.length > 0 ? (

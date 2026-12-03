@@ -31,11 +31,8 @@ const COLUMNS = [
 ];
 
 const SOCIALS = [
-  { name: "Instagram", src: "/images/tailstore/social_icons/instagram.svg" },
-  { name: "Facebook", src: "/images/tailstore/social_icons/facebook.svg" },
-  { name: "Twitter", src: "/images/tailstore/social_icons/twitter.svg" },
-  { name: "Pinterest", src: "/images/tailstore/social_icons/pinterest.svg" },
-  { name: "YouTube", src: "/images/tailstore/social_icons/youtube.svg" },
+  { name: "Instagram", href: "https://instagram.com/anorra", src: "/images/tailstore/social_icons/instagram.svg" },
+  { name: "WhatsApp", href: "https://wa.me/6281234567890", src: "/images/tailstore/social_icons/whatsapp.svg" },
 ];
 
 const PAYMENTS = [
@@ -74,9 +71,12 @@ export function SiteFooter() {
             </p>
             <div className="mt-5 flex items-center gap-2">
               {SOCIALS.map((social) => (
-                <span
+                <Link
                   key={social.name}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white"
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white transition-colors hover:border-primary"
                 >
                   <Image
                     src={social.src}
@@ -86,7 +86,7 @@ export function SiteFooter() {
                     unoptimized
                     className="h-4 w-4"
                   />
-                </span>
+                </Link>
               ))}
             </div>
           </div>

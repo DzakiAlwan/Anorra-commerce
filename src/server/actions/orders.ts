@@ -174,6 +174,17 @@ export async function createMidtransPaymentAction(
     return { ok: false, error: config.reason ?? "Midtrans belum dikonfigurasi." };
   }
 
+  // Reuse snapToken jika masih ada dan pesanan belum lunas
+  if (order.payment.snapToken && order.payment.status === "PENDING") {
+    return {
+      ok: true,
+      snapToken: order.payment.snapToken,
+      clientKey: config.clientKey,
+      scriptUrl: config.snapScriptUrl,
+      redirectUrl: `${getEnv().APP_URL ?? "http://localhost:3000"}/pesanan/${orderNumber}?token=${encodeURIComponent(accessToken)}`,
+    };
+  }
+
   const env = getEnv();
   const siteUrl = env.APP_URL ?? "http://localhost:3000";
   const finishUrl = `${siteUrl}/pesanan/${orderNumber}?token=${encodeURIComponent(accessToken)}`;
@@ -192,9 +203,15 @@ export async function createMidtransPaymentAction(
     });
   }
 
+  // Generate midtransOrderId unik jika belum ada
+  let midtransOrderId = order.payment.midtransOrderId;
+  if (!midtransOrderId) {
+    midtransOrderId = `ANORRA-${orderNumber}-${Date.now()}`;
+  }
+
   try {
     const snap = await createSnapTransaction({
-      orderId: order.orderNumber,
+      orderId: midtransOrderId,
       amount: order.total,
       customer: {
         firstName: order.address.recipient,
@@ -210,6 +227,16 @@ export async function createMidtransPaymentAction(
       },
       items,
       finishUrl,
+    });
+
+    // Simpan snapToken dan midtransOrderId ke database
+    await db.payment.update({
+      where: { id: order.payment.id },
+      data: {
+        snapToken: snap.token,
+        midtransOrderId,
+        externalId: midtransOrderId,
+      },
     });
 
     return {

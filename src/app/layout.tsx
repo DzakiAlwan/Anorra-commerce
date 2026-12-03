@@ -10,11 +10,18 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: {
-    default: "Anorra Commerce | Pakaian Basic Berkualitas",
+    default: "ANORRA.STUDIO ",
     template: "%s | Anorra Commerce",
   },
-  description: "Toko baju online Anorra. Pakaian basic berkualitas dengan harga terjangkau. Katalog lengkap, keranjang, dan checkout mudah.",
-  keywords: ["anorra", "kaos basic", "pakaian berkualitas", "toko baju online", "fashion indonesia"],
+  description:
+    "Toko baju online Anorra. Pakaian basic berkualitas dengan harga terjangkau. Katalog lengkap, keranjang, dan checkout mudah.",
+  keywords: [
+    "anorra",
+    "kaos basic",
+    "pakaian berkualitas",
+    "toko baju online",
+    "fashion indonesia",
+  ],
   authors: [{ name: "Anorra Team" }],
   openGraph: {
     type: "website",

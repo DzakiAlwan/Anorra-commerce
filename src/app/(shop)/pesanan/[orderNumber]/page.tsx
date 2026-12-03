@@ -89,7 +89,7 @@ async function OrderDetail({ params, searchParams }: OrderPageProps) {
           <div className="space-y-1">
             <h2 className="text-2xl font-bold text-amber-900">Menunggu pembayaran</h2>
             <p className="text-sm text-amber-800">
-              Selesaikan pembayaran melalui Midtrans. Setelah pembayaran berhasil, status pesanan
+              Selesaikan pembayaran . Setelah pembayaran berhasil, status pesanan
               akan diperbarui otomatis.
             </p>
           </div>

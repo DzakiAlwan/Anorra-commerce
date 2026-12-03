@@ -192,6 +192,8 @@ model Payment {
   order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
   provider   String
   externalId String        @unique
+  midtransOrderId String?   @unique
+  snapToken  String?
   status     PaymentStatus @default(PENDING)
   amount     Int
   paidAt     DateTime?
@@ -199,6 +201,7 @@ model Payment {
   updatedAt  DateTime      @updatedAt
 
   @@index([provider])
+  @@index([midtransOrderId])
 }
 
 model Shipment {

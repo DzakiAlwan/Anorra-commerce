@@ -37,14 +37,21 @@ export async function POST(request: Request) {
   }
 
   const db = getDb();
-  const order = await db.order.findUnique({
-    where: { orderNumber: notification.order_id },
-    select: { id: true, total: true, status: true },
+  const payment = await db.payment.findUnique({
+    where: { midtransOrderId: notification.order_id },
+    select: {
+      id: true,
+      status: true,
+      orderId: true,
+      order: { select: { id: true, orderNumber: true, total: true, status: true } },
+    },
   });
 
-  if (!order) {
+  if (!payment || !payment.order) {
     return Response.json({ status: "error", message: "Pesanan tidak ditemukan." }, { status: 404 });
   }
+
+  const order = payment.order;
 
   const grossAmount = Number(notification.gross_amount);
 
@@ -59,15 +66,15 @@ export async function POST(request: Request) {
       transactionStatus === "settlement" ||
       (transactionStatus === "capture" && notification.fraud_status === "accept")
     ) {
-      await settleMidtransOrder(notification.order_id);
+      await settleMidtransOrder(order.orderNumber);
     } else if (["expire", "cancel", "deny"].includes(transactionStatus)) {
       await failMidtransOrder(
-        notification.order_id,
+        order.orderNumber,
         transactionStatus === "expire" ? "EXPIRED" : "FAILED",
       );
     }
 
-    revalidatePath(`/pesanan/${notification.order_id}`);
+    revalidatePath(`/pesanan/${order.orderNumber}`);
     revalidatePath("/pesanan");
     revalidateStockViews();
 

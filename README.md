@@ -6,7 +6,7 @@ Manajemen proyek untuk website e-commerce penjualan baju.
 
 | Item            | Nilai                                                                            |
 | --------------- | -------------------------------------------------------------------------------- |
-| Nama proyek     | Anorra Commerce                                                                  |
+| Nama proyek     | Anorra.Studio                                                                 |
 | Tujuan          | TokoOnline baju dengan katalog, keranjang, checkout, pembayaran, dan panel admin |
 | Branch utama    | `main`                                                                           |
 | Remote          | `https://github.com/DzakiAlwan/Anorra-commerce.git`                              |

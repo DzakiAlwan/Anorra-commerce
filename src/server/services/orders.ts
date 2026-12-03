@@ -113,6 +113,7 @@ export async function createOrder(
     });
 
     const orderNumber = generateOrderNumber();
+    const midtransOrderId = `ANORRA-${orderNumber}-${Date.now()}`;
 
     return tx.order.create({
       data: {
@@ -136,6 +137,7 @@ export async function createOrder(
           create: {
             provider: "midtrans",
             externalId: orderNumber,
+            midtransOrderId,
             amount: total,
             status: "PENDING",
           },
